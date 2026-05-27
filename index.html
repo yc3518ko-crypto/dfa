@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>국내 주요 백화점 현황</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+<div id="app" class="hero-mode">
+
+  <!-- ═══════════════════════════════════════════════════
+       HERO SCREEN  (구글 메인 스타일 첫 화면)
+  ═══════════════════════════════════════════════════ -->
+  <div class="hero-screen" id="heroScreen">
+
+    <!-- 좌상단 버튼 그룹 -->
+    <div class="hero-corner-left">
+      <button class="excel-btn" onclick="downloadExcel()">
+        <svg class="excel-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        엑셀 다운로드
+      </button>
+      <button class="bulk-open-btn" onclick="openBulkModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        일괄 입력
+      </button>
+      <button class="share-global-btn" onclick="copyShareLink()" id="heroShareBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+          <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+          <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+        </svg>
+        <span id="heroShareBtnTxt">데이터 공유</span>
+      </button>
+    </div>
+
+    <!-- 우상단 날짜·시계 + 경쟁력 도넛 -->
+    <div class="hero-corner">
+      <span id="heroClock" class="hc-clock">--:--:--</span>
+      <span id="heroDate"  class="hc-date"></span>
+
+      <!-- 삼성·LG 매출 도넛 차트 -->
+      <div class="hdb-box" id="heroDonutBox">
+        <div class="hdb-label">전체 경쟁력</div>
+        <div class="hdb-row">
+          <svg id="heroDonutSvg" class="hdb-svg" viewBox="0 0 72 72">
+            <circle cx="36" cy="36" r="28" fill="none"
+                    stroke="rgba(255,255,255,.07)" stroke-width="9"/>
+            <circle id="donutLg" cx="36" cy="36" r="28" fill="none"
+                    stroke="#e53935" stroke-width="9" stroke-linecap="butt"
+                    stroke-dasharray="0 176" stroke-dashoffset="-44"/>
+            <circle id="donutSamsung" cx="36" cy="36" r="28" fill="none"
+                    stroke="#1565c0" stroke-width="9" stroke-linecap="butt"
+                    stroke-dasharray="0 176" stroke-dashoffset="-44"/>
+          </svg>
+          <div class="hdb-legend">
+            <div class="hdb-leg hdb-samsung">
+              <span class="hdb-dot"></span>
+              <span class="hdb-brand">삼성</span>
+              <span class="hdb-amt" id="heroSamsungSum">-</span>
+            </div>
+            <div class="hdb-leg hdb-lg">
+              <span class="hdb-dot"></span>
+              <span class="hdb-brand">LG</span>
+              <span class="hdb-amt" id="heroLgSum">-</span>
+            </div>
+          </div>
+        </div>
+        <div class="hdb-compete">
+          삼성 경쟁력&nbsp;<span id="heroChartCompete" class="hcc-val">--%</span>
+        </div>
+      </div>
+
+      <!-- 브랜드별 미니 도넛 5개 -->
+      <div class="hdb-brands">
+
+        <!-- 롯데 -->
+        <div class="hdb-mini">
+          <svg class="hdb-mini-svg" viewBox="0 0 44 44">
+            <circle cx="22" cy="22" r="16" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="5.5"/>
+            <circle id="mdLg_lotte"      cx="22" cy="22" r="16" fill="none" stroke="#e53935" stroke-width="5.5" stroke-linecap="butt" stroke-dasharray="0 101" stroke-dashoffset="-25"/>
+            <circle id="mdSamsung_lotte" cx="22" cy="22" r="16" fill="none" stroke="#1565c0" stroke-width="5.5" stroke-linecap="butt" stroke-dasharray="0 101" stroke-dashoffset="-25"/>
+          </svg>
+          <div class="hdb-mini-name" style="color:#e87070">롯데</div>
+          <div class="hdb-mini-pct"><span id="mdCompete_lotte" class="hcc-val">--%</span></div>
+        </div>
+
+        <!-- 신세계 -->
+        <div class="hdb-mini">
+          <svg class="hdb-mini-svg" viewBox="0 0 44 44">
+            <circle cx="22" cy="22" r="16" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="5.5"/>
+            <circle id="mdLg_shinsegae"      cx="22" cy="22" r="16" fill="none" stroke="#e53935" stroke-width="5.5" stroke-linecap="butt" stroke-dasharray="0 101" stroke-dashoffset="-25"/>
+            <circle id="mdSamsung_shinsegae" cx="22" cy="22" r="16" fill="none" stroke="#1565c0" stroke-width="5.5" stroke-linecap="butt" stroke-dasharray="0 101" stroke-dashoffset="-25"/>
+          </svg>
+          <div class="hdb-mini-name" style="color:#6a9fd8">신세계</div>
+          <div class="hdb-mini-pct"><span id="mdCompete_shinsegae" class="hcc-val">--%</span></div>
+        </div>
+
+        <!-- 현대 -->
+        <div class="hdb-mini">
+          <svg class="hdb-mini-svg" viewBox="0 0 44 44">
+            <circle cx="22" cy="22" r="16" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="5.5"/>
+            <circle id="mdLg_hyundai"      cx="22" cy="22" r="16" fill="none" stroke="#e53935" stroke-width="5.5" stroke-linecap="butt" stroke-dasharray="0 101" stroke-dashoffset="-25"/>
+            <circle id="mdSamsung_hyundai" cx="22" cy="22" r="16" fill="none" stroke="#1565c0" stroke-width="5.5" stroke-linecap="butt" stroke-dasharray="0 101" stroke-dashoffset="-25"/>
+          </svg>
+          <div class="hdb-mini-name" style="color:#6aaee8">현대</div>
+          <div class="hdb-mini-pct"><span id="mdCompete_hyundai" class="hcc-val">--%</span></div>
+        </div>
+
+        <!-- 갤러리아 -->
+        <div class="hdb-mini">
+          <svg class="hdb-mini-svg" viewBox="0 0 44 44">
+            <circle cx="22" cy="22" r="16" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="5.5"/>
+            <circle id="mdLg_galleria"      cx="22" cy="22" r="16" fill="none" stroke="#e53935" stroke-width="5.5" stroke-linecap="butt" stroke-dasharray="0 101" stroke-dashoffset="-25"/>
+            <circle id="mdSamsung_galleria" cx="22" cy="22" r="16" fill="none" stroke="#1565c0" stroke-width="5.5" stroke-linecap="butt" stroke-dasharray="0 101" stroke-dashoffset="-25"/>
+          </svg>
+          <div class="hdb-mini-name" style="color:#c9a84c">갤러리아</div>
+          <div class="hdb-mini-pct"><span id="mdCompete_galleria" class="hcc-val">--%</span></div>
+        </div>
+
+        <!-- AK플라자 -->
+        <div class="hdb-mini">
+          <svg class="hdb-mini-svg" viewBox="0 0 44 44">
+            <circle cx="22" cy="22" r="16" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="5.5"/>
+            <circle id="mdLg_ak"      cx="22" cy="22" r="16" fill="none" stroke="#e53935" stroke-width="5.5" stroke-linecap="butt" stroke-dasharray="0 101" stroke-dashoffset="-25"/>
+            <circle id="mdSamsung_ak" cx="22" cy="22" r="16" fill="none" stroke="#1565c0" stroke-width="5.5" stroke-linecap="butt" stroke-dasharray="0 101" stroke-dashoffset="-25"/>
+          </svg>
+          <div class="hdb-mini-name" style="color:#6ab890">AK</div>
+          <div class="hdb-mini-pct"><span id="mdCompete_ak" class="hcc-val">--%</span></div>
+        </div>
+
+      </div><!-- /hdb-brands -->
+    </div>
+
+    <!-- 중앙 콘텐츠 -->
+    <div class="hero-center">
+
+      <h1 class="hero-title">국내 주요 백화점 현황</h1>
+      <p  class="hero-sub">Department Store Intelligence Dashboard</p>
+
+      <!-- 검색 바 -->
+      <div class="hero-search-box" id="heroSearchBox">
+        <svg class="hsb-ico" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input id="heroInp" class="hsb-inp" type="text"
+               placeholder="백화점명, 브랜드, 지역을 검색하세요…"
+               autocomplete="off" />
+        <button id="heroClr" class="hsb-clr" onclick="heroClr()">×</button>
+      </div>
+
+      <!-- 브랜드 필터 칩 -->
+      <div class="hero-chips">
+        <button class="chip all active" data-filter="전체"    onclick="heroFilter(this)">전체</button>
+        <button class="chip lotte"      data-filter="롯데"    onclick="heroFilter(this)">롯데</button>
+        <button class="chip shinsegae"  data-filter="신세계"  onclick="heroFilter(this)">신세계</button>
+        <button class="chip hyundai"    data-filter="현대"    onclick="heroFilter(this)">현대</button>
+        <button class="chip galleria"   data-filter="갤러리아" onclick="heroFilter(this)">갤러리아</button>
+        <button class="chip ak"         data-filter="AK플라자" onclick="heroFilter(this)">AK플라자</button>
+      </div>
+
+      <!-- 검색 버튼 -->
+      <div class="hero-btns">
+        <button class="hero-btn primary" onclick="activateResults()">전체 점포 보기</button>
+        <button class="hero-btn"         onclick="activateResults()">브랜드별 검색</button>
+      </div>
+
+      <!-- 하단 메타 -->
+      <div class="hero-meta">
+        <span id="hMetaStores">-</span>개 점포 등록
+        &nbsp;·&nbsp;
+        합산 매출 추정 <span id="hMetaRevenue">-</span>조원
+        &nbsp;·&nbsp;
+        2024년 기준 (추정치 포함)
+      </div>
+
+    </div><!-- /hero-center -->
+
+    <!-- 이미지 출처 -->
+    <div class="hero-credit">📷 Photo © Seoul Metropolitan Government (I·SEOUL·U) — 더현대서울</div>
+
+  </div><!-- /hero-screen -->
+
+
+  <!-- ═══════════════════════════════════════════════════
+       RESULTS SCREEN  (검색 결과 + 컴팩트 헤더)
+  ═══════════════════════════════════════════════════ -->
+  <div class="results-screen" id="resultsScreen">
+
+    <!-- 컴팩트 헤더 -->
+    <header class="comp-hdr" id="compHdr">
+      <div class="ch-brand" onclick="backToHero()" title="처음으로">
+        <span class="ch-name">국내 주요 백화점 현황</span>
+      </div>
+
+      <button class="excel-btn excel-btn-sm" onclick="downloadExcel()">
+        <svg class="excel-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        엑셀 다운로드
+      </button>
+      <button class="bulk-open-btn bulk-open-btn-sm" onclick="openBulkModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
+          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        일괄 입력
+      </button>
+      <button class="share-global-btn share-global-btn-sm" onclick="copyShareLink()" id="compShareBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
+          <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+          <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+        </svg>
+        데이터 공유
+      </button>
+
+      <div class="ch-search-wrap">
+        <svg class="ch-sico" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input id="compInp" class="ch-sinp" type="text"
+               placeholder="백화점명, 브랜드, 지역…"
+               autocomplete="off" />
+        <button id="compClr" class="ch-sclr" onclick="clearComp()">×</button>
+      </div>
+
+      <div class="ch-tabs">
+        <button class="ctab all active" data-filter="전체"    onclick="setFilter(this)">전체</button>
+        <button class="ctab lotte"      data-filter="롯데"    onclick="setFilter(this)">롯데</button>
+        <button class="ctab shinsegae"  data-filter="신세계"  onclick="setFilter(this)">신세계</button>
+        <button class="ctab hyundai"    data-filter="현대"    onclick="setFilter(this)">현대</button>
+        <button class="ctab galleria"   data-filter="갤러리아" onclick="setFilter(this)">갤러리아</button>
+        <button class="ctab ak"         data-filter="AK플라자" onclick="setFilter(this)">AK플라자</button>
+      </div>
+
+      <div class="ch-right">
+        <span class="ch-count" id="resultCount"></span>
+        <span class="ch-clock" id="compClock">--:--:--</span>
+      </div>
+    </header>
+
+    <!-- 카드 그리드 -->
+    <main class="cards-area" id="cardsArea">
+      <div class="stores-grid" id="storesGrid"></div>
+      <div class="empty-state" id="emptyState" style="display:none">
+        <div class="empty-ico">🔍</div>
+        <p>검색 결과가 없습니다</p>
+        <button onclick="clearComp()">전체 보기</button>
+      </div>
+    </main>
+
+  </div><!-- /results-screen -->
+
+
+  <!-- ═══════════════════════════════════════════════════
+       TRENDS  (항상 하단 고정)
+  ═══════════════════════════════════════════════════ -->
+  <section class="trends-section">
+    <div class="trends-bar">
+      <div class="trends-left">
+        <span class="live-dot">● LIVE</span>
+        <span class="trends-title">오늘의 백화점 동향</span>
+      </div>
+      <span class="trends-date" id="trendsDate"></span>
+    </div>
+    <div class="trends-outer">
+      <div class="trends-track" id="trendsTrack"></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════
+       일괄 입력 모달
+  ═══════════════════════════════════════════════════ -->
+  <div class="bulk-overlay" id="bulkOverlay" onclick="closeBulkModal()"></div>
+  <div class="bulk-modal" id="bulkModal">
+
+    <div class="bm-header">
+      <span class="bm-title">📥 데이터 관리</span>
+      <button class="bm-close" onclick="closeBulkModal()">×</button>
+    </div>
+
+    <!-- 탭 -->
+    <div class="bm-tabs">
+      <button class="bm-tab active" id="tabExcel"  onclick="switchBulkTab('excel')">📊 Excel 업로드</button>
+      <button class="bm-tab"        id="tabJson"   onclick="switchBulkTab('json')">🔗 공유 / 동기화</button>
+      <button class="bm-tab"        id="tabSheets" onclick="switchBulkTab('sheets')">🟢 Google Sheets</button>
+    </div>
+
+    <!-- Excel 탭 -->
+    <div class="bm-body" id="bulkPanelExcel">
+
+      <!-- STEP 1 -->
+      <div class="bm-step">
+        <div class="bm-step-badge">1</div>
+        <div class="bm-step-content">
+          <div class="bm-step-title">템플릿 다운로드</div>
+          <div class="bm-step-desc">전체 점포가 포함된 Excel 파일을 다운로드합니다.<br>현재 저장된 데이터가 자동으로 채워집니다.</div>
+          <button class="bm-dl-btn" onclick="downloadTemplate()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            템플릿 다운로드 (.xlsx)
+          </button>
+          <div class="bm-cols-info">
+            <span class="bm-col-tag">A</span> ID &nbsp;
+            <span class="bm-col-tag">B</span> 브랜드 &nbsp;
+            <span class="bm-col-tag">C</span> 점포명 &nbsp;
+            <span class="bm-col-tag c-samsung">D</span> 삼성매출 &nbsp;
+            <span class="bm-col-tag c-samsung">E</span> 삼성매장위치 &nbsp;
+            <span class="bm-col-tag c-lg">F</span> LG매출 &nbsp;
+            <span class="bm-col-tag c-lg">G</span> LG매장위치 &nbsp;
+            <span class="bm-col-tag c-etc">H</span> Dacor입점 &nbsp;
+            <span class="bm-col-tag c-etc">I</span> 애플입점
+          </div>
+        </div>
+      </div>
+
+      <div class="bm-divider"></div>
+
+      <!-- STEP 2 -->
+      <div class="bm-step">
+        <div class="bm-step-badge">2</div>
+        <div class="bm-step-content">
+          <div class="bm-step-title">데이터 입력 후 업로드</div>
+          <div class="bm-step-desc">
+            D~I 열을 채워 저장한 뒤 아래에 업로드하세요.<br>
+            <span class="bm-hint">Dacor / 애플 입점 : <b>있음</b> 또는 <b>없음</b> 입력 · 매출은 억원 단위 숫자만</span>
+          </div>
+
+          <div class="bm-dropzone" id="bulkDropzone"
+               ondragover="bulkDragOver(event)"
+               ondragleave="bulkDragLeave(event)"
+               ondrop="bulkDrop(event)"
+               onclick="document.getElementById('bulkFileInput').click()">
+            <input type="file" id="bulkFileInput" accept=".xlsx,.xls"
+                   style="display:none" onchange="bulkFileSelected(event)"/>
+            <div class="bm-dz-icon">📂</div>
+            <div class="bm-dz-text">파일을 드래그하거나 클릭하여 선택</div>
+            <div class="bm-dz-hint">.xlsx · .xls</div>
+          </div>
+
+          <div class="bm-progress" id="bulkProgress" style="display:none">
+            <div class="bm-progress-bar" id="bulkProgressBar"></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /bulkPanelExcel -->
+
+    <!-- 공유/동기화 탭 -->
+    <div class="bm-body" id="bulkPanelJson" style="display:none">
+
+      <!-- URL 공유 -->
+      <div class="bm-step">
+        <div class="bm-step-badge">🔗</div>
+        <div class="bm-step-content">
+          <div class="bm-step-title">URL로 공유</div>
+          <div class="bm-step-desc">
+            현재 입력된 모든 데이터를 URL에 담아 복사합니다.<br>
+            <span class="bm-hint">링크를 받은 사람이 열면 동일한 데이터가 자동으로 적용됩니다.</span>
+          </div>
+          <button class="bm-dl-btn" onclick="copyShareLinkFromModal()" id="modalShareBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+              <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+            </svg>
+            공유 URL 복사
+          </button>
+          <div class="bm-share-url-box" id="shareUrlBox" style="display:none">
+            <input class="bm-url-input" id="shareUrlInput" readonly onclick="this.select()"/>
+            <div class="bm-url-copied" id="shareUrlCopied">✓ 클립보드에 복사됨</div>
+          </div>
+          <div class="bm-hint" style="margin-top:6px">⚠️ 입력 데이터가 많으면 URL이 길어질 수 있습니다.</div>
+        </div>
+      </div>
+
+      <div class="bm-divider"></div>
+
+      <!-- JSON 내보내기 -->
+      <div class="bm-step">
+        <div class="bm-step-badge">📤</div>
+        <div class="bm-step-content">
+          <div class="bm-step-title">JSON 내보내기</div>
+          <div class="bm-step-desc">데이터를 JSON 파일로 저장합니다. 다른 기기에서 아래 가져오기로 불러올 수 있습니다.</div>
+          <button class="bm-dl-btn" onclick="exportJson()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            JSON 내보내기
+          </button>
+        </div>
+      </div>
+
+      <div class="bm-divider"></div>
+
+      <!-- JSON 가져오기 -->
+      <div class="bm-step">
+        <div class="bm-step-badge">📥</div>
+        <div class="bm-step-content">
+          <div class="bm-step-title">JSON 가져오기</div>
+          <div class="bm-step-desc">다른 기기에서 내보낸 JSON 파일을 불러옵니다.</div>
+          <div class="bm-dropzone" id="jsonDropzone"
+               ondragover="bulkDragOver(event)" ondragleave="bulkDragLeave(event)"
+               ondrop="jsonDrop(event)"
+               onclick="document.getElementById('jsonFileInput').click()">
+            <input type="file" id="jsonFileInput" accept=".json"
+                   style="display:none" onchange="jsonFileSelected(event)"/>
+            <div class="bm-dz-icon">📂</div>
+            <div class="bm-dz-text">JSON 파일을 드래그하거나 클릭하여 선택</div>
+            <div class="bm-dz-hint">.json</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /bulkPanelJson -->
+
+    <!-- Google Sheets 탭 -->
+    <div class="bm-body" id="bulkPanelSheets" style="display:none">
+
+      <!-- URL 설정 -->
+      <div class="bm-step">
+        <div class="bm-step-badge">⚙</div>
+        <div class="bm-step-content">
+          <div class="bm-step-title">Apps Script 웹앱 URL 입력</div>
+          <div class="bm-step-desc">Google Apps Script 배포 후 받은 URL을 입력하고 저장하세요.</div>
+          <div class="bm-gs-url-row">
+            <input class="bm-gs-input" id="gsUrlInput"
+                   placeholder="https://script.google.com/macros/s/…/exec"
+                   oninput="gsUrlChanged()"/>
+            <button class="bm-gs-save-btn" id="gsUrlSaveBtn" onclick="saveGsUrl()">저장</button>
+          </div>
+          <div class="bm-gs-status" id="gsUrlStatus"></div>
+        </div>
+      </div>
+
+      <div class="bm-divider"></div>
+
+      <!-- 동기화 버튼들 -->
+      <div class="bm-step">
+        <div class="bm-step-badge">🔄</div>
+        <div class="bm-step-content">
+          <div class="bm-step-title">데이터 동기화</div>
+          <div class="bm-step-desc">
+            URL이 등록되면 <b>페이지를 열 때마다 자동으로 Sheets 데이터를 가져옵니다</b>.<br>
+            데이터 저장 시에도 자동으로 Sheets에 업로드됩니다.<br>
+            <span style="color:#5fd19b;font-size:11px">→ PC / 외부 URL / 모바일 모두 동일한 데이터를 유지합니다.</span>
+          </div>
+          <div class="bm-gs-btn-row">
+            <button class="bm-gs-action-btn gs-push" id="gsPushBtn" onclick="syncToSheets()" disabled>
+              <span class="bm-gs-btn-ico">☁️</span> 지금 저장 (Push)
+            </button>
+            <button class="bm-gs-action-btn gs-pull" id="gsPullBtn" onclick="syncFromSheets()" disabled>
+              <span class="bm-gs-btn-ico">📥</span> 지금 불러오기 (Pull)
+            </button>
+          </div>
+          <div class="bm-gs-log" id="gsLog"></div>
+        </div>
+      </div>
+
+      <div class="bm-divider"></div>
+
+      <!-- 안내 -->
+      <div class="bm-gs-guide">
+        <div class="bm-gs-guide-title">💡 Google Sheets 연동 설정</div>
+        <ol class="bm-gs-guide-list">
+          <li><a href="https://sheets.new" target="_blank" class="bm-gs-link">sheets.new</a> 에서 새 시트 생성 → 탭 이름을 <b>수기데이터</b> 로 변경</li>
+          <li>상단 메뉴 <b>확장 프로그램 → Apps Script</b> → 아래 코드 붙여넣기</li>
+          <li><b>배포 → 새 배포 → 웹 앱</b> → 액세스: <b>모든 사용자</b> → 배포</li>
+          <li>발급된 URL을 위 입력칸에 붙여넣고 저장</li>
+        </ol>
+      </div>
+
+      <div class="bm-gs-guide" style="margin-top:12px;border-color:rgba(95,209,155,.25)">
+        <div class="bm-gs-guide-title" style="color:#5fd19b">🌐 외부 URL로 대시보드 배포하기 (GitHub Pages)</div>
+        <ol class="bm-gs-guide-list">
+          <li><a href="https://github.com/new" target="_blank" class="bm-gs-link">github.com/new</a> 에서 새 저장소 생성 (이름 예: <b>dept-dashboard</b>)</li>
+          <li>아래 4개 파일을 저장소에 업로드:<br>
+            <code style="background:rgba(255,255,255,.07);padding:2px 6px;border-radius:4px;font-size:11px">index.html · style.css · app.js · data.js</code>
+          </li>
+          <li>저장소 <b>Settings → Pages → Branch: main → Save</b></li>
+          <li>잠시 후 <code style="background:rgba(255,255,255,.07);padding:2px 6px;border-radius:4px;font-size:11px">https://[사용자명].github.io/dept-dashboard/</code> 로 접속 가능</li>
+          <li>이 URL을 열면 <b>Google Sheets에서 데이터를 자동으로 불러옵니다</b></li>
+        </ol>
+        <div style="color:rgba(255,255,255,.45);font-size:11px;margin-top:8px">
+          ※ Apps Script URL이 각 기기 localStorage에 저장돼야 합니다. 처음 접속 시 한 번만 입력하면 됩니다.
+        </div>
+      </div>
+
+    </div><!-- /bulkPanelSheets -->
+
+    <!-- 완료 메시지 -->
+    <div class="bm-success" id="bulkSuccess" style="display:none">
+      <span class="bm-success-ico">✅</span>
+      <span id="bulkSuccessMsg">업로드 완료</span>
+    </div>
+
+  </div><!-- /bulk-modal -->
+
+  <!-- 오버레이 & 상세 패널 -->
+  <div class="overlay" id="overlay" onclick="closeDetail()"></div>
+  <aside class="detail-panel" id="detailPanel">
+    <div id="detailContent"></div>
+  </aside>
+
+</div><!-- /app -->
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
